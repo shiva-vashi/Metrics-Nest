@@ -1,5 +1,10 @@
 # Metrics-Nest
 
+[![Build and Test](https://github.com/shiva-vashi/Metrics-Nest/actions/workflows/build-and-test.yml/badge.svg)](https://github.com/shiva-vashi/Metrics-Nest/actions/workflows/build-and-test.yml)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](stack/docker-compose.yml)
+[![Elastic Stack](https://img.shields.io/badge/Elastic-Elasticsearch%20%7C%20Kibana-005571?logo=elastic&logoColor=white)](https://www.elastic.co/)
+
 One Elasticsearch, Kibana, and Filebeat setup for every app on this host. Each app writes Elastic Common
 Schema (ECS) events to its own `*events.jsonl` files. Filebeat ships them all to one data stream,
 `logs-apps-default`, and Kibana shows each app's dashboards, which are filtered by `service.name`.
