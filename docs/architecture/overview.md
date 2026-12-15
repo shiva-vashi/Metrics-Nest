@@ -1,6 +1,6 @@
 ---
 title: Architecture overview
-last_updated: 2026-12-07
+last_updated: 2026-12-15
 ---
 
 [Docs](../INDEX.md) › Architecture › Overview
@@ -18,7 +18,7 @@ flowchart LR
         R["RUDRA<br/>events.jsonl, api-events.jsonl"]
         P["Phonetic Validator<br/>phonetic-validator-events.jsonl,<br/>phonetic-validator-lookup-&lt;pid&gt;-events.jsonl"]
         N["Next app<br/>&lt;name&gt;-events.jsonl"]
-        FB["Filebeat<br/>one input: App Logs root"]
+        FB["Filebeat<br/>one input: the logs root"]
         ES[("Elasticsearch<br/>logs-apps-default")]
         KB["Kibana<br/>one dashboard set per app"]
     end
@@ -35,7 +35,7 @@ flowchart LR
 | Piece | Owned by | Location |
 |---|---|---|
 | Writing events in the ECS schema | Each app | The app's repo (for example its `core/events.py`) |
-| Writing to `<App Logs root>\<RepoName>\Logs`, and file rotation | Each app | The app's config (`log_dir`) |
+| Writing to `<APP_LOGS_ROOT>\<RepoName>\Logs`, and file rotation | Each app | The app's config (`log_dir`) |
 | Filebeat inputs | Metrics-Nest | `filebeat/filebeat.yml`, `stack/filebeat.docker.yml` |
 | Index template, ILM policy | Metrics-Nest | `elasticsearch/` |
 | Data view, visualizations, dashboards | Metrics-Nest | `kibana/` |
@@ -56,7 +56,7 @@ flowchart TB
     end
     V1[("volume esdata")] --- ESC
     V2[("volume filebeatdata")] --- FBC
-    L["D:\\Work\\App Logs<br/>Project-Rudra\\Logs, ..."] -->|"read-only /applogs"| FBC
+    L["D:\\Work\\Meta data<br/>Project-Rudra\\Logs, ..."] -->|"read-only /applogs"| FBC
     O["YouTube content\\logs<br/>(migration only)"] -.->|"read-only /legacy/rudra"| FBC
 ```
 
@@ -90,7 +90,7 @@ flowchart TB
 - **Status:** Accepted
 - **Context:** Each app kept its logs in its own place (RUDRA in `YouTube content\logs`), so every new app
   needed its own Filebeat input, mount, and variable.
-- **Decision:** Every app writes to `D:\Work\App Logs\<RepoName>\Logs`, named after its repo. Filebeat has one input,
+- **Decision:** Every app writes to `D:\Work\Meta data\<RepoName>\Logs`, named after its repo. Filebeat has one input,
   `<root>/*/Logs/*events.jsonl*`, and the stack mounts the root once.
 - **Consequences:** Onboarding needs no Filebeat or compose change. `service.name`, not the folder, says which
   app an event is from. Folder names are matched case-sensitively inside the container, so the folder must be

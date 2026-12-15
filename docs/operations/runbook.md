@@ -1,6 +1,6 @@
 ---
 title: Runbook
-last_updated: 2026-12-07
+last_updated: 2026-12-15
 ---
 
 [Docs](../INDEX.md) › Operations › Runbook
@@ -21,7 +21,7 @@ Every app that ran in the last 24 hours should be listed.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `-Verify` lists no events | Filebeat isn't running, or `APP_LOGS_ROOT` is wrong | `docker logs mn-filebeat --tail 50`; check `<root>\<RepoName>\Logs` holds `*events.jsonl` |
-| One app is missing from `-Verify` | It writes somewhere else, its folder isn't named `Logs`, or it hasn't run | Set its `log_dir` to `D:\Work\App Logs\<RepoName>\Logs` |
+| One app is missing from `-Verify` | It writes somewhere else, its folder isn't named `Logs`, or it hasn't run | Set its `log_dir` to `D:\Work\Meta data\<RepoName>\Logs` |
 | Port 9201 or 5602 already in use | Another service holds it | Set `ES_PORT` / `KIBANA_PORT` in `stack/.env` |
 | Elasticsearch keeps restarting | `vm.max_map_count [65530] is too low` in `docker logs mn-elasticsearch --tail 50` | [Raise the WSL memory-map limit](../guides/setup.md#raise-the-wsl-memory-map-limit) |
 | Elasticsearch exits with code 137 or `OutOfMemoryError` | Not enough memory | Give Docker Desktop more memory (**Settings → Resources**), or set `ES_HEAP=512m` in `stack/.env` |

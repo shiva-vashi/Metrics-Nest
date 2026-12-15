@@ -84,8 +84,8 @@ services:
     volumes:
       - ./filebeat.docker.yml:/usr/share/filebeat/filebeat.yml:ro
       # Every app's logs, as <RepoName>/Logs under one root (docs/guides/onboarding.md).
-      - "${APP_LOGS_ROOT:-D:\\Work\\App Logs}:/applogs:ro"
-      # Migration only: RUDRA's log folder from before the App Logs root, replayed from its first file
+      - "${APP_LOGS_ROOT:-D:\\Work\\Meta data}:/applogs:ro"
+      # Migration only: RUDRA's log folder from before the logs root, replayed from its first file
       # (docs/guides/migration.md). Unset RUDRA_LEGACY_LOG_DIR after the cutover: an empty folder is mounted.
       - "${RUDRA_LEGACY_LOG_DIR:-./legacy-empty}:/legacy/rudra:ro"
       - filebeatdata:/usr/share/filebeat/data   # remembers how far each file was read

@@ -33,14 +33,31 @@ class ConfigTests(unittest.TestCase):
         for path in (("filebeat", "filebeat.yml"), ("stack", "filebeat.docker.yml")):
             self.assertIn(f'index: "{STREAM}"', text(*path), path)
 
-    def test_one_input_reads_every_apps_logs_folder_under_the_app_logs_root(self):
-        # Every app writes to <App Logs root>\<RepoName>\Logs, so a new app needs no Filebeat change. The Docker
+    def test_one_input_reads_every_apps_logs_folder_under_the_logs_root(self):
+        # Every app writes to <APP_LOGS_ROOT>\<RepoName>\Logs, so a new app needs no Filebeat change. The Docker
         # Filebeat also reads RUDRA's old folder during the migration.
         self.assertEqual(input_paths(text("filebeat", "filebeat.yml")), ["${APP_LOGS_ROOT}/*/Logs/*events.jsonl*"])
         self.assertEqual(input_paths(text("stack", "filebeat.docker.yml")),
                          ["/applogs/*/Logs/*events.jsonl*", "/legacy/rudra/*events.jsonl*"])
         self.assertIn(":/applogs:ro", text("stack", "docker-compose.yml"))
-        self.assertIn("APP_LOGS_ROOT=D:\\Work\\App Logs", text("stack", ".env.example"))
+        self.assertIn("APP_LOGS_ROOT=D:\\Work\\Meta data", text("stack", ".env.example"))
+
+    def test_pdf_extractor_is_left_out_until_it_is_onboarded(self):
+        # It writes under the logs root, but has no dashboards and doesn't follow the event schema yet.
+        for path in (("filebeat", "filebeat.yml"), ("stack", "filebeat.docker.yml")):
+            line = re.search(r"prospector\.scanner\.exclude_files: \['(.+?)'\]", text(*path))
+            self.assertIsNotNone(line, path)
+            pattern = line.group(1)   # YAML single quotes pass the regex through as written
+            self.assertTrue(re.search(pattern, "/applogs/Pdf-Extractor/Logs/events.jsonl"), path)
+            self.assertTrue(re.search(pattern, "D:\\Work\\Meta data\\Pdf-Extractor\\Logs\\events.jsonl"), path)
+            self.assertFalse(re.search(pattern, "/applogs/Project-Rudra/Logs/events.jsonl"), path)
+
+    def test_events_get_a_content_hash_id_so_a_line_read_twice_isnt_indexed_twice(self):
+        # Moving a log folder gives its files new paths; the hash _id makes Elasticsearch refuse the repeats.
+        for path in (("filebeat", "filebeat.yml"), ("stack", "filebeat.docker.yml")):
+            config = text(*path)
+            self.assertIn("- fingerprint:", config, path)
+            self.assertIn('target_field: "@metadata._id"', config, path)
 
     def test_the_stack_has_security_on_with_passwords_from_env(self):
         compose = text("stack", "docker-compose.yml")

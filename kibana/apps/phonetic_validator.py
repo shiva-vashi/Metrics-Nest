@@ -20,7 +20,7 @@ from kibana.common import (P95, App, count, dashboard, filters, metric, per_day,
 
 APP = App("Phonetic-Validator", "Phonetic")
 NDJSON = "phonetic-validator.ndjson"
-LOG_FOLDER = "Phonetic-Validator"   # its logs: <App Logs root>/Phonetic-Validator/Logs
+LOG_FOLDER = "Phonetic-Validator"   # its logs: <APP_LOGS_ROOT>/Phonetic-Validator/Logs
 saved_search = APP.saved_search
 
 # item.result (validate run) and lookup.result (library) share their 10 slots (ops/pipeline.py word_metadata):

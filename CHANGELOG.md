@@ -33,6 +33,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **The logs root moved to `D:\Work\Meta data`** (was `D:\Work\App Logs`): `APP_LOGS_ROOT` in `stack/.env.example`
+  and the `docker-compose.yml` default, and the paths in the docs. Each app still writes to `<root>\<RepoName>\Logs`;
+  RUDRA's and Phonetic Validator's folders moved there with their history. Set `APP_LOGS_ROOT` in your `stack/.env`.
+- **Filebeat skips `Pdf-Extractor`**, which writes under the new root but isn't onboarded yet
+  (`prospector.scanner.exclude_files` in both Filebeat configs).
+- **Each event's `_id` is a hash of its content** (`fingerprint` processor), so Elasticsearch refuses a line read
+  again after a folder move instead of indexing it twice. It catches repeats within one weekly backing index.
+
 - The docker stack now has security on, over plain HTTP: sign in as `elastic` / `changeme`
   (`ELASTIC_PASSWORD` in `stack/.env`). Kibana connects as `kibana_system` (`KIBANA_PASSWORD`), whose
   password a new one-shot `passwords` service sets. Filebeat signs in as `elastic`. Every `setup.ps1` and

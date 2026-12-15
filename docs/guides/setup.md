@@ -1,6 +1,6 @@
 ---
 title: Setup
-last_updated: 2026-12-07
+last_updated: 2026-12-15
 ---
 
 [Docs](../INDEX.md) › Guides › Setup
@@ -35,7 +35,7 @@ kernelCommandLine = "sysctl.vm.max_map_count=262144"
 
 ## Fresh install (local Docker)
 
-1. **Configure.** Copy `stack/.env.example` to `stack/.env`. `APP_LOGS_ROOT` is `D:\Work\App Logs`, where
+1. **Configure.** Copy `stack/.env.example` to `stack/.env`. `APP_LOGS_ROOT` is `D:\Work\Meta data`, where
    every app writes to its own `<RepoName>\Logs` folder. Without an old stack to migrate, delete the
    `RUDRA_LEGACY_LOG_DIR` line.
 
@@ -133,7 +133,7 @@ Kibana opens without a login. Scripts and `curl.exe` sign in to Elasticsearch as
 ## Installed Filebeat (Windows service)
 
 Use this when Filebeat runs on the host instead of in Docker, for example against a shared Elasticsearch.
-It reads only the App Logs root; the migration's replay of RUDRA's old folder uses the Docker Filebeat.
+It reads only the logs root (`APP_LOGS_ROOT`); the migration's replay of RUDRA's old folder uses the Docker Filebeat.
 
 1. Set these environment variables for the Filebeat service: `APP_LOGS_ROOT`, `ES_HOSTS`, and
    `ES_API_KEY`. The key needs write access to `logs-apps-*`.

@@ -11,7 +11,7 @@ from kibana.common import (P95, App, count, dashboard, filters, last_value, metr
 
 APP = App("Project-Rudra", "RUDRA")
 NDJSON = "rudra.ndjson"
-LOG_FOLDER = "Project-Rudra"   # its logs: <App Logs root>/Project-Rudra/Logs
+LOG_FOLDER = "Project-Rudra"   # its logs: <APP_LOGS_ROOT>/Project-Rudra/Logs
 saved_search = APP.saved_search
 
 # Where run.finish, state.*, pipeline.*, and ollama.chat put their numbers (docs/operations/logging.md).

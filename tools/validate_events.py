@@ -1,6 +1,6 @@
 """Checks an app's real event files against the shared schema before (or after) Filebeat ships them.
 
-    python -m tools.validate_events "D:\\Work\\App Logs\\Phonetic-Validator\\Logs"
+    python -m tools.validate_events "D:\\Work\\Meta data\\Phonetic-Validator\\Logs"
     python -m tools.validate_events path\\to\\some-events.jsonl --app phonetic-validator
 
 Every line must be one JSON document that Elasticsearch can index and the dashboards can read
@@ -147,7 +147,7 @@ def check_event(doc: dict, fields: set[str], services: set[str], folder_service:
 
 
 def folder_service_of(path: Path) -> str:
-    """The repo name a file's folder implies: <App Logs root>/<RepoName>/Logs/<file>, else ""."""
+    """The repo name a file's folder implies: <APP_LOGS_ROOT>/<RepoName>/Logs/<file>, else ""."""
     parent = path.parent
     return parent.parent.name if parent.name == "Logs" else ""
 

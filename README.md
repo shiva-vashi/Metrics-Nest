@@ -4,14 +4,14 @@ One Elasticsearch, Kibana, and Filebeat setup for every app on this host. Each a
 Schema (ECS) events to its own `*events.jsonl` files. Filebeat ships them all to one data stream,
 `logs-apps-default`, and Kibana shows each app's dashboards, which are filtered by `service.name`.
 
-Every app is named by its **repo name**: its logs go to **`D:\Work\App Logs\<RepoName>\Logs`**, and its events'
+Every app is named by its **repo name**: its logs go to **`D:\Work\Meta data\<RepoName>\Logs`**, and its events'
 `service.name` is `<RepoName>`. One Filebeat input reads every folder, so a new app only needs its own folder
 there. RUDRA still writes its old name, `youtube-automation`; Filebeat renames it to `Project-Rudra` at ingest.
 
 | App | `service.name` | Logs folder | Dashboards | Status |
 |---|---|---|---|---|
-| RUDRA | `Project-Rudra` | `App Logs\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Live since 2026-12-07 ([Migration](docs/guides/migration.md); old stack removed) |
-| Phonetic Validator | `Phonetic-Validator` | `App Logs\Phonetic-Validator\Logs` | 3: runs and words, library lookups, LLM, dictionaries and errors | Dashboards built; goes live when its branch `refactor/logging-and-tasks` is merged and `log_dir` is moved ([Onboarding](docs/guides/onboarding.md)) |
+| RUDRA | `Project-Rudra` | `Meta data\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Live since 2026-12-07 ([Migration](docs/guides/migration.md); old stack removed) |
+| Phonetic Validator | `Phonetic-Validator` | `Meta data\Phonetic-Validator\Logs` | 3: runs and words, library lookups, LLM, dictionaries and errors | Dashboards built; goes live when its branch `refactor/logging-and-tasks` is merged and `log_dir` is moved ([Onboarding](docs/guides/onboarding.md)) |
 
 ## Quick start (local Docker)
 
@@ -68,5 +68,5 @@ python -m unittest discover -s tests -t .
 To check an app's real log files before or after Filebeat ships them:
 
 ```powershell
-python -m tools.validate_events "D:\Work\App Logs\Phonetic-Validator\Logs"
+python -m tools.validate_events "D:\Work\Meta data\Phonetic-Validator\Logs"
 ```

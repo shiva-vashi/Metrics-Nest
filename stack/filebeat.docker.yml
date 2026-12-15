@@ -1,4 +1,4 @@
-# Filebeat inside stack/docker-compose.yml: reads every app's log folder under the mounted App Logs root
+# Filebeat inside stack/docker-compose.yml: reads every app's log folder under the mounted logs root (APP_LOGS_ROOT)
 # (/applogs/<RepoName>/Logs) and writes to the local Elasticsearch container. For Filebeat installed directly
 # on Windows, use filebeat/filebeat.yml instead. The documents already carry service.name, so one input covers
 # every app: a new app only has to write into its own <RepoName>\Logs folder.
@@ -9,6 +9,9 @@ filebeat.inputs:
     paths:
       - /applogs/*/Logs/*events.jsonl*     # each app's *events.jsonl and their rotated copies
     prospector.scanner.check_interval: 10s
+    # Pdf-Extractor writes here but isn't onboarded yet (no dashboards; its events don't follow the event schema).
+    # Remove this line when it's onboarded (docs/guides/onboarding.md).
+    prospector.scanner.exclude_files: ['[/\\]Pdf-Extractor[/\\]']   # / in Docker, \ on Windows
     parsers: &ndjson
       - ndjson:
           target: ""
@@ -20,7 +23,7 @@ filebeat.inputs:
           ignore_missing: true
 
   # Migration only: RUDRA's old log folder (RUDRA_LEGACY_LOG_DIR), read from its first file so the history is
-  # replayed, then followed live until RUDRA moves to the App Logs root. After the cutover the mount is an
+  # replayed, then followed live until RUDRA moves to the logs root. After the cutover the mount is an
   # empty folder and this input reads nothing; remove it once the old folder is gone (docs/guides/migration.md).
   - type: filestream
     id: rudra-legacy
@@ -41,6 +44,14 @@ processors:
           target: service
           fields:
             name: "Project-Rudra"
+
+  # Each event's _id is a hash of its content, so a line read twice (a log folder moved or copied, a lost
+  # registry) is refused by Elasticsearch as a duplicate (409) instead of indexed again. Elasticsearch only
+  # catches it within one backing index, i.e. the same weekly rollover.
+  - fingerprint:
+      fields: ["@timestamp", "service.name", "app.run_id", "event.action", "log.logger", "message"]
+      target_field: "@metadata._id"
+      ignore_missing: true
 
 output.elasticsearch:
   hosts: ["http://elasticsearch:9200"]

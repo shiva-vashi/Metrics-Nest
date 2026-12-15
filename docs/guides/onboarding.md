@@ -1,6 +1,6 @@
 ---
 title: Onboarding an app
-last_updated: 2026-12-07
+last_updated: 2026-12-15
 ---
 
 [Docs](../INDEX.md) › Guides › Onboarding an app
@@ -34,18 +34,18 @@ Check the app's output against the schema, then save a few real lines as this re
 against what it really writes (see `tests/test_validate_events.py`):
 
 ```powershell
-python -m tools.validate_events "D:\Work\App Logs\My-App\Logs"
+python -m tools.validate_events "D:\Work\Meta data\My-App\Logs"
 ```
 
 Or look at one line:
 
 ```powershell
-Get-Content "D:\Work\App Logs\My-App\Logs\my-app-events.jsonl" -Tail 1 | ConvertFrom-Json | Select-Object '@timestamp', message, @{n='service';e={$_.service.name}}
+Get-Content "D:\Work\Meta data\My-App\Logs\my-app-events.jsonl" -Tail 1 | ConvertFrom-Json | Select-Object '@timestamp', message, @{n='service';e={$_.service.name}}
 ```
 
 ## 2. Ship its events
 
-Point the app's `log_dir` at **`D:\Work\App Logs\<AppName>\Logs`**, for example `D:\Work\App Logs\My-App\Logs`.
+Point the app's `log_dir` at **`D:\Work\Meta data\<AppName>\Logs`**, for example `D:\Work\Meta data\My-App\Logs`.
 That's all: Filebeat's one input reads `<APP_LOGS_ROOT>/*/Logs/*events.jsonl*`, so the new folder is picked up
 within 10 seconds, with no config change and no restart.
 
@@ -64,7 +64,7 @@ within 10 seconds, with no config change and no restart.
 
    APP = App("My-App", "My App")     # service.name (the repo name), and the title prefix
    NDJSON = "my-app.ndjson"
-   LOG_FOLDER = "My-App"             # its logs: <App Logs root>/My-App/Logs
+   LOG_FOLDER = "My-App"             # its logs: <APP_LOGS_ROOT>/My-App/Logs
 
    def visualizations():
        v = APP.visualization          # every query is limited to service.name : "my-app"
@@ -100,7 +100,7 @@ within 10 seconds, with no config change and no restart.
 
 - [ ] The app writes `*events.jsonl` with its own `service.name`
 - [ ] The app's test checks its fields against the template, and `tools.validate_events` passes on its real logs
-- [ ] The app writes to `D:\Work\App Logs\<AppName>\Logs`
+- [ ] The app writes to `D:\Work\Meta data\<AppName>\Logs`
 - [ ] `kibana/apps/<app>.py` written and registered in `APPS`
 - [ ] `python -m kibana.build` run, and tests pass
 - [ ] `setup.ps1 -App <app>` run, and `-Verify` lists the app

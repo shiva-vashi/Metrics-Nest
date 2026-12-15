@@ -122,7 +122,7 @@ class RuleTests(unittest.TestCase):
         self.assertEqual(len(warnings), 2)
 
     def test_the_folder_of_a_logs_file_names_its_repo(self):
-        self.assertEqual(ve.folder_service_of(Path("D:/Work/App Logs/Phonetic-Validator/Logs/a-events.jsonl")),
+        self.assertEqual(ve.folder_service_of(Path("D:/Work/Meta data/Phonetic-Validator/Logs/a-events.jsonl")),
                          "Phonetic-Validator")
         self.assertEqual(ve.folder_service_of(Path("logs/a-events.jsonl")), "")
 

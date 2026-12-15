@@ -6,7 +6,7 @@
 # shared data stream logs-apps-default. Load the index template, ILM policy, and data view first (setup.ps1).
 #
 # Set these environment variables for the Filebeat service, or replace them below:
-#   APP_LOGS_ROOT   D:\Work\App Logs
+#   APP_LOGS_ROOT   D:\Work\Meta data
 #   ES_HOSTS        e.g. https://localhost:9200
 #   ES_API_KEY      an API key "id:key" with write access to logs-apps-*
 
@@ -16,6 +16,9 @@ filebeat.inputs:
     paths:
       - ${APP_LOGS_ROOT}/*/Logs/*events.jsonl*     # each app's *events.jsonl and their rotated copies
     prospector.scanner.check_interval: 10s
+    # Pdf-Extractor writes here but isn't onboarded yet (no dashboards; its events don't follow the event schema).
+    # Remove this line when it's onboarded (docs/guides/onboarding.md).
+    prospector.scanner.exclude_files: ['[/\\]Pdf-Extractor[/\\]']   # / in Docker, \ on Windows
     parsers:
       - ndjson:
           target: ""
@@ -38,6 +41,14 @@ processors:
           target: service
           fields:
             name: "Project-Rudra"
+
+  # Each event's _id is a hash of its content, so a line read twice (a log folder moved or copied, a lost
+  # registry) is refused by Elasticsearch as a duplicate (409) instead of indexed again. Elasticsearch only
+  # catches it within one backing index, i.e. the same weekly rollover.
+  - fingerprint:
+      fields: ["@timestamp", "service.name", "app.run_id", "event.action", "log.logger", "message"]
+      target_field: "@metadata._id"
+      ignore_missing: true
 
 output.elasticsearch:
   hosts: ["${ES_HOSTS}"]

@@ -1,6 +1,6 @@
 ---
 title: Configuration
-last_updated: 2026-12-07
+last_updated: 2026-12-15
 ---
 
 [Docs](../INDEX.md) › Reference › Configuration
@@ -17,7 +17,9 @@ last_updated: 2026-12-07
 | Data view | `apps-events`, "All apps events", over `logs-apps-*` | `kibana/common.py` |
 | Docker containers | `mn-elasticsearch`, `mn-kibana`, `mn-filebeat` | `stack/docker-compose.yml` |
 | Docker volumes | `metrics-nest_esdata`, `metrics-nest_filebeatdata` (its own; RUDRA's old stack keeps `youtube-automation-elastic_*`) | `stack/docker-compose.yml` |
-| Filebeat inputs | `app-logs` (the App Logs root); `rudra-legacy` (RUDRA's old folder, migration only, Docker only) | `stack/filebeat.docker.yml` |
+| Filebeat inputs | `app-logs` (the logs root, `APP_LOGS_ROOT`); `rudra-legacy` (RUDRA's old folder, migration only, Docker only) | `stack/filebeat.docker.yml` |
+| Filebeat exclusions | `app-logs` skips `Pdf-Extractor` (writes under the root, not onboarded yet); remove the line when it's onboarded | `filebeat/filebeat.yml`, `stack/filebeat.docker.yml` |
+| Event `_id` | A `fingerprint` of `@timestamp`, `service.name`, `app.run_id`, `event.action`, `log.logger`, `message`, so a line read twice (a moved folder) is refused as a duplicate within the same weekly backing index | `filebeat/filebeat.yml`, `stack/filebeat.docker.yml` |
 
 ## `stack/.env`
 
@@ -29,7 +31,7 @@ last_updated: 2026-12-07
 | `KIBANA_PASSWORD` | `changeme` | `kibana_system`'s password, Kibana's own connection; set by the one-shot `passwords` service |
 | `ES_PORT` | `9201` | Elasticsearch's host port (9200 was RUDRA's old stack; now free) |
 | `KIBANA_PORT` | `5602` | Kibana's host port (5601 was RUDRA's old stack; now free) |
-| `APP_LOGS_ROOT` | `D:\Work\App Logs` | The root of every app's logs, mounted read-only at `/applogs` |
+| `APP_LOGS_ROOT` | `D:\Work\Meta data` | The root of every app's logs, mounted read-only at `/applogs` |
 | `RUDRA_LEGACY_LOG_DIR` | unset: `stack/legacy-empty` | Migration only: RUDRA's old log folder, mounted at `/legacy/rudra` and replayed ([Migration](../guides/migration.md)) |
 
 The `.env` file is git-ignored.
@@ -41,14 +43,14 @@ trace. Filebeat's one input reads `*/Logs/*events.jsonl*` under the root.
 
 | App | Folder |
 |---|---|
-| RUDRA | `D:\Work\App Logs\Project-Rudra\Logs` |
-| Phonetic Validator | `D:\Work\App Logs\Phonetic-Validator\Logs` (`log_dir` in its `config.local.json`) |
+| RUDRA | `D:\Work\Meta data\Project-Rudra\Logs` |
+| Phonetic Validator | `D:\Work\Meta data\Phonetic-Validator\Logs` (`log_dir` in its `config.local.json`) |
 
 ## Installed Filebeat environment
 
 | Variable | Example |
 |---|---|
-| `APP_LOGS_ROOT` | `D:\Work\App Logs` |
+| `APP_LOGS_ROOT` | `D:\Work\Meta data` |
 | `ES_HOSTS` | `http://localhost:9201` |
 | `ES_API_KEY` | `id:key`, with write access to `logs-apps-*` |
 
