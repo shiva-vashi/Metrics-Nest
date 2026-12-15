@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Trinetra onboarded:** 3 dashboards (`kibana/apps/trinetra.py`, `kibana/objects/trinetra.ndjson`): Tasks and
+  ingest, API and web, and Graph and errors; 24 visualizations and 4 saved searches, IDs `tn-*`. Built from the
+  events of its `stage` branch, which writes to `D:\Work\Meta data\Trinetra\Logs`. Real events in
+  `tests/data/trinetra-events.jsonl` check its slots. Loaded with `setup.ps1 -App trinetra`; `-Verify` lists it.
 - **Community files:** a pull request template, `SECURITY.md` (how to report a vulnerability privately) and `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1); `CONTRIBUTING.md` links them.
 - GitHub Actions (adapted from Project-Rudra's, for a main-only repo): `build-and-test.yml` rebuilds the Kibana
   objects and fails if the committed NDJSON is stale, runs the tests with a results check and PR comment, and

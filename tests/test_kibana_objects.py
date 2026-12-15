@@ -191,6 +191,14 @@ class AppObjectTests(unittest.TestCase):
                          ["Phonetic · LLM, dictionaries, and errors", "Phonetic · Library lookups",
                           "Phonetic · Runs and words", "Phonetic · Word journeys and batch files"])
 
+    def test_trinetra_has_its_three_dashboards(self):
+        objects = build.saved_objects(build.APPS["trinetra"])
+        counts = {kind: sum(o["type"] == kind for o in objects)
+                  for kind in ("index-pattern", "visualization", "search", "dashboard")}
+        self.assertEqual(counts, {"index-pattern": 1, "visualization": 24, "search": 4, "dashboard": 3})
+        self.assertEqual(sorted(o["attributes"]["title"] for o in objects if o["type"] == "dashboard"),
+                         ["Trinetra · API and web", "Trinetra · Graph and errors", "Trinetra · Tasks and ingest"])
+
     def test_every_visualization_is_on_a_dashboard(self):
         # Saved searches may stand alone in Discover (RUDRA · Runs); a visualization no dashboard shows is dead code.
         for _, objects, _ in self.each_app():

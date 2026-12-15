@@ -11,6 +11,10 @@ last_updated: 2026-12-15
 > `refactor/logging-and-tasks` (library `lookup()` calls included), and its 3 dashboards are built here
 > (`kibana/apps/phonetic_validator.py`). Left: merge that branch, set its `log_dir`, run `setup.ps1 -App
 > phonetic-validator`, then `-Verify`.
+>
+> **Trinetra** is onboarded (2026-12-15): it writes `D:\Work\Meta data\Trinetra\Logs` (its `stage` branch), its
+> real events pass `tools.validate_events`, its 3 dashboards (`kibana/apps/trinetra.py`) are loaded, and
+> `-Verify` lists it.
 
 Onboarding a new app has three parts: its events, its Filebeat input, and its dashboards. In this guide the
 example app is called `my-app`.

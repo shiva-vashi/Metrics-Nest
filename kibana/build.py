@@ -13,12 +13,12 @@ import json
 from pathlib import Path
 from types import ModuleType
 
-from kibana.apps import phonetic_validator, rudra
+from kibana.apps import phonetic_validator, rudra, trinetra
 from kibana.common import data_view
 
 OBJECTS = Path(__file__).resolve().parent / "objects"
 # Onboarding a new app: add its module here (docs/guides/onboarding.md). The key is the .ndjson's name, which setup.ps1 -App takes.
-APPS: dict[str, ModuleType] = {"rudra": rudra, "phonetic-validator": phonetic_validator}
+APPS: dict[str, ModuleType] = {"rudra": rudra, "phonetic-validator": phonetic_validator, "trinetra": trinetra}
 
 
 def saved_objects(app: ModuleType) -> list[dict]:

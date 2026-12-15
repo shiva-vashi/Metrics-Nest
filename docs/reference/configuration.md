@@ -45,6 +45,7 @@ trace. Filebeat's one input reads `*/Logs/*events.jsonl*` under the root.
 |---|---|
 | RUDRA | `D:\Work\Meta data\Project-Rudra\Logs` |
 | Phonetic Validator | `D:\Work\Meta data\Phonetic-Validator\Logs` (`log_dir` in its `config.local.json`) |
+| Trinetra | `D:\Work\Meta data\Trinetra\Logs` |
 
 ## Installed Filebeat environment
 
@@ -60,7 +61,7 @@ trace. Filebeat's one input reads `*/Logs/*events.jsonl*` under the root.
 |---|---|
 | `-ElasticUrl <url>` | Loads the ILM policy and the index template |
 | `-KibanaUrl <url>` | Imports every app's `kibana/objects/<app>.ndjson`, overwriting objects with the same ID |
-| `-App <name>[,<name>]` | Imports only these apps' objects (`rudra`) |
+| `-App <name>[,<name>]` | Imports only these apps' objects (`rudra`, `phonetic-validator`, `trinetra`) |
 | `-SkipKibanaObjects` | Skips the import |
 | `-ApiKey <key>` | API key (default `$env:ES_API_KEY`) |
 | `-User`, `-Password` | Basic auth instead of an API key |

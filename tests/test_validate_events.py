@@ -7,12 +7,16 @@ from pathlib import Path
 
 from kibana import build
 from kibana.apps import phonetic_validator as pv
+from kibana.apps import trinetra as tn
 from tools import validate_events as ve
 
 DATA = Path(__file__).resolve().parent / "data"
 # One or two events of every action a Phonetic Validator validate run, --learn, and library session wrote
 # (refactor/logging-and-tasks), with the paths rewritten.
 PV_EVENTS = DATA / "phonetic-validator-events.jsonl"
+# Real events of Trinetra's first ingest run under Metrics-Nest (its stage branch), host name rewritten: the
+# queueing, two steps, and library log lines. Its other actions come from its source (kibana/apps/trinetra.py).
+TN_EVENTS = DATA / "trinetra-events.jsonl"
 FIELDS = ve.mapped_fields()
 SERVICES = {app.APP.service for app in build.APPS.values()}
 
@@ -157,6 +161,33 @@ class PhoneticSlotTests(unittest.TestCase):
         run = first("run.finish")
         self.assertIn("exit code 0", run["message"])
         self.assertEqual(run["app"]["metadataKey1Name"], "total")   # VALIDATE_FINISH tells validate from --learn
+
+
+class TrinetraTests(unittest.TestCase):
+    """Trinetra's real events fit the schema, and the slot constants read what it writes there."""
+
+    def events(self) -> list[dict]:
+        return [json.loads(line) for line in TN_EVENTS.read_text(encoding="utf-8").splitlines()]
+
+    def slot_name(self, action: str, field: str) -> str:
+        number = field.split("metadataKey")[1].split("Value")[0]
+        event = next(e for e in self.events() if e["event"]["action"] == action)
+        return event["app"][f"metadataKey{number}Name"]
+
+    def test_every_real_trinetra_event_fits_the_schema(self):
+        report = ve.validate([TN_EVENTS])
+        self.assertEqual(report.errors, [])
+        self.assertEqual({e["service"]["name"] for e in self.events()}, {"Trinetra"})
+
+    def test_queue_and_discover_slots(self):
+        self.assertEqual(self.slot_name("task.queued", tn.QUEUED_SOURCE), "source")
+        self.assertEqual([self.slot_name("step.discover", f) for f in (tn.DISCOVER_FILES, tn.DISCOVER_SKIPPED)],
+                         ["files", "skipped"])
+
+    def test_task_and_step_grouping(self):
+        step = next(e for e in self.events() if e["event"]["action"] == "step.discover")
+        self.assertEqual((step["app"]["playlist"], step["app"]["topic"], step["event"]["dataset"]),
+                         ("ingest", "discover", "step"))
 
 
 class _quiet:

@@ -12,6 +12,7 @@ there. RUDRA still writes its old name, `youtube-automation`; Filebeat renames i
 |---|---|---|---|---|
 | RUDRA | `Project-Rudra` | `Meta data\Project-Rudra\Logs` | 7: daily operations, pipeline, models, APIs and errors, backlog, uploads, validation | Live since 2026-12-07 ([Migration](docs/guides/migration.md); old stack removed) |
 | Phonetic Validator | `Phonetic-Validator` | `Meta data\Phonetic-Validator\Logs` | 3: runs and words, library lookups, LLM, dictionaries and errors | Dashboards built; goes live when its branch `refactor/logging-and-tasks` is merged and `log_dir` is moved ([Onboarding](docs/guides/onboarding.md)) |
+| Trinetra | `Trinetra` | `Meta data\Trinetra\Logs` | 3: tasks and ingest, API and web, graph and errors | Live since 2026-12-15 ([Onboarding](docs/guides/onboarding.md)) |
 
 ## Quick start (local Docker)
 

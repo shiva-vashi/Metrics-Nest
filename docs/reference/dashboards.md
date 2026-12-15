@@ -1,6 +1,6 @@
 ---
 title: Dashboards
-last_updated: 2026-12-08
+last_updated: 2026-12-15
 ---
 
 [Docs](../INDEX.md) › Reference › Dashboards
@@ -48,6 +48,25 @@ Saved searches: Runs, Words for review, Library lookups, Errors and warnings, On
 Exit codes are matched on the `run.finish` message (`... exit code N`), not read from a metadata slot: the
 slot `exit_code` lands in depends on the command (10 for a validate run, 3 for `--learn`). The step panels
 need DEBUG events, which validate runs and library sessions write to the events file.
+
+## Trinetra (`Trinetra`)
+
+Built from Trinetra's `src/trinetra/core/logging` (its `stage` branch); its module docstring,
+`kibana/apps/trinetra.py`, lists the slots each action writes. Object IDs start with `tn-`. Every process writes
+its own file: `events.jsonl` (a console command), `worker-`, `api-` and `web-events.jsonl`, and
+`<run_id>-events.jsonl` for one task run. `app.playlist` is the task (ingest, build-graph, reindex, ...),
+`app.topic` the step, and `app.run_id` one task run.
+
+| Dashboard | Time range | Shows |
+|---|---|---|
+| Trinetra · Tasks and ingest | 30 days | Failed runs; how each attempt ended (succeeded, failed, cancelled, timed out, abandoned, retried) per day and per task; run time per task; tasks queued by source; time per step; failed steps; files indexed and failed per day; files found and skipped at discovery; latest ingest progress per run; files that failed |
+| Trinetra · API and web | 30 days | 5xx responses, requests per day by status class, latency by path and per day, requests by path and status |
+| Trinetra · Graph and errors | 30 days | Entities and relations extracted per day, chunks read and unreadable, graph time per document, documents without a graph, failures by error code, top failures, warnings by logger (including third-party `library.log`), worker starts, stops and housekeeping |
+
+Saved searches: Task runs, One run (paste an `app.run_id`), Files and graphs that failed, and Errors and warnings.
+
+Files skipped because they're already indexed aren't logged one by one; the discovery and progress panels count
+them. Trinetra logs no event per query, so retrieval only shows up as `api.request` latency.
 
 ## Useful KQL
 
