@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 from kibana import build
+from kibana.apps import pdf_extractor as pdfx
 from kibana.apps import phonetic_validator as pv
 from kibana.apps import trinetra as tn
 from tools import validate_events as ve
@@ -17,6 +18,10 @@ PV_EVENTS = DATA / "phonetic-validator-events.jsonl"
 # Real events of Trinetra's first ingest run under Metrics-Nest (its stage branch), host name rewritten: the
 # queueing, two steps, and library log lines. Its other actions come from its source (kibana/apps/trinetra.py).
 TN_EVENTS = DATA / "trinetra-events.jsonl"
+# Real events of Pdf-Extractor (its refactor branch), host name and paths rewritten: one of each action a 3-page
+# sample book wrote (2 text-layer pages, 1 blank that OCR couldn't read), plus a book.progress with its OCR estimate
+# from a real book. Its other actions come from its source (kibana/apps/pdf_extractor.py).
+PDFX_EVENTS = DATA / "pdf-extractor-events.jsonl"
 FIELDS = ve.mapped_fields()
 SERVICES = {app.APP.service for app in build.APPS.values()}
 
@@ -188,6 +193,55 @@ class TrinetraTests(unittest.TestCase):
         step = next(e for e in self.events() if e["event"]["action"] == "step.discover")
         self.assertEqual((step["app"]["playlist"], step["app"]["topic"], step["event"]["dataset"]),
                          ("ingest", "discover", "step"))
+
+
+class PdfExtractorTests(unittest.TestCase):
+    """Pdf-Extractor's real events fit the schema, and the slot constants read what it writes there."""
+
+    def events(self) -> list[dict]:
+        return [json.loads(line) for line in PDFX_EVENTS.read_text(encoding="utf-8").splitlines()]
+
+    def event(self, action: str) -> dict:
+        return next(e for e in self.events() if e["event"]["action"] == action)
+
+    def slot_name(self, action: str, field: str) -> str:
+        number = field.split("metadataKey")[1].split("Value")[0]
+        return self.event(action)["app"][f"metadataKey{number}Name"]
+
+    def test_every_real_pdf_extractor_event_fits_the_schema(self):
+        report = ve.validate([PDFX_EVENTS])
+        self.assertEqual(report.errors, [])
+        self.assertEqual({e["service"]["name"] for e in self.events()}, {"Pdf-Extractor"})
+
+    def test_book_done_slots(self):
+        self.assertEqual([self.slot_name("book.done", f) for f in (
+            pdfx.BOOK_PAGES, pdfx.BOOK_TEXT_LAYER, pdfx.BOOK_OCR, pdfx.BOOK_NO_TEXT, pdfx.BOOK_FAILED_PAGES)],
+            ["pages", "text_layer_pages", "ocr_pages", "no_text_pages", "failed_pages"])
+
+    def test_progress_slots_including_the_ocr_estimate(self):
+        progress = [e for e in self.events() if e["event"]["action"] == "book.progress"]
+        with_eta = next(e for e in progress if "metadataKey5Name" in e["app"])
+        self.assertEqual([with_eta["app"][f"metadataKey{n}Name"] for n in (1, 2, 3, 5)],
+                         ["done", "pages", "percent", "eta_seconds"])
+        self.assertEqual([pdfx.PROGRESS_DONE, pdfx.PROGRESS_PAGES, pdfx.PROGRESS_PERCENT, pdfx.PROGRESS_ETA],
+                         ["app.metadataKey1Value.num", "app.metadataKey2Value.num", "app.metadataKey3Value.num",
+                          "app.metadataKey5Value"])
+
+    def test_extraction_page_ocr_and_output_slots(self):
+        self.assertEqual([self.slot_name("extract.pages", f) for f in (pdfx.EXTRACTOR, pdfx.EXTRACT_CHARS)],
+                         ["extractor", "chars"])
+        self.assertEqual([self.slot_name("page.decided", f) for f in (
+            pdfx.PAGE_METHOD, pdfx.PAGE_WINNER, pdfx.PAGE_SCORE, pdfx.PAGE_CONFLICT)],
+            ["page_method", "winner", "score", "conflict"])
+        self.assertEqual(self.slot_name("ocr.start", pdfx.OCR_PAGES), "pages")
+        self.assertEqual([self.slot_name(a, pdfx.OUTPUT_SIZE_MB) for a in ("docx.done", "html.done")],
+                         ["size_mb", "size_mb"])
+        self.assertEqual(self.slot_name("book.no_text", pdfx.NO_TEXT_PAGES), "pages")
+
+    def test_the_book_is_the_trace_and_a_failure_carries_its_error_code(self):
+        self.assertEqual(self.event("book.done")["trace"]["id"], "sample-book")
+        failure = self.event("ocr.fail")
+        self.assertEqual((failure["event"]["outcome"], failure["error"]["code"]), ("failure", "pdf"))
 
 
 class _quiet:

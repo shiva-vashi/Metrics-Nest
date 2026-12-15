@@ -16,9 +16,6 @@ filebeat.inputs:
     paths:
       - ${APP_LOGS_ROOT}/*/Logs/*events.jsonl*     # each app's *events.jsonl and their rotated copies
     prospector.scanner.check_interval: 10s
-    # Pdf-Extractor writes here but isn't onboarded yet (no dashboards; its events don't follow the event schema).
-    # Remove this line when it's onboarded (docs/guides/onboarding.md).
-    prospector.scanner.exclude_files: ['[/\\]Pdf-Extractor[/\\]']   # / in Docker, \ on Windows
     parsers:
       - ndjson:
           target: ""

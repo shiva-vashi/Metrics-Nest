@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **Pdf-Extractor onboarded:** 3 dashboards (`kibana/apps/pdf_extractor.py`, `kibana/objects/pdf-extractor.ndjson`):
+  Runs and books, Extraction and OCR, and Errors; 25 visualizations and 3 saved searches, IDs `pdfx-*`. Built from
+  the events of its `refactor` branch, which writes to `D:\Work\Meta data\Pdf-Extractor\Logs`. Real events in
+  `tests/data/pdf-extractor-events.jsonl` check its slots. Loaded with `setup.ps1 -App pdf-extractor`; its events arrive.
 - **Trinetra onboarded:** 3 dashboards (`kibana/apps/trinetra.py`, `kibana/objects/trinetra.ndjson`): Tasks and
   ingest, API and web, and Graph and errors; 24 visualizations and 4 saved searches, IDs `tn-*`. Built from the
   events of its `stage` branch, which writes to `D:\Work\Meta data\Trinetra\Logs`. Real events in
@@ -37,6 +41,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- **Filebeat ships `Pdf-Extractor` again:** the `prospector.scanner.exclude_files` line is gone from both Filebeat
+  configs, now that its events follow the shared schema.
 - **The logs root moved to `D:\Work\Meta data`** (was `D:\Work\App Logs`): `APP_LOGS_ROOT` in `stack/.env.example`
   and the `docker-compose.yml` default, and the paths in the docs. Each app still writes to `<root>\<RepoName>\Logs`;
   RUDRA's and Phonetic Validator's folders moved there with their history. Set `APP_LOGS_ROOT` in your `stack/.env`.

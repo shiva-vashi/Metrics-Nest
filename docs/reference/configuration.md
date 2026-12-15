@@ -18,7 +18,6 @@ last_updated: 2026-12-15
 | Docker containers | `mn-elasticsearch`, `mn-kibana`, `mn-filebeat` | `stack/docker-compose.yml` |
 | Docker volumes | `metrics-nest_esdata`, `metrics-nest_filebeatdata` (its own; RUDRA's old stack keeps `youtube-automation-elastic_*`) | `stack/docker-compose.yml` |
 | Filebeat inputs | `app-logs` (the logs root, `APP_LOGS_ROOT`); `rudra-legacy` (RUDRA's old folder, migration only, Docker only) | `stack/filebeat.docker.yml` |
-| Filebeat exclusions | `app-logs` skips `Pdf-Extractor` (writes under the root, not onboarded yet); remove the line when it's onboarded | `filebeat/filebeat.yml`, `stack/filebeat.docker.yml` |
 | Event `_id` | A `fingerprint` of `@timestamp`, `service.name`, `app.run_id`, `event.action`, `log.logger`, `message`, so a line read twice (a moved folder) is refused as a duplicate within the same weekly backing index | `filebeat/filebeat.yml`, `stack/filebeat.docker.yml` |
 
 ## `stack/.env`
@@ -46,6 +45,7 @@ trace. Filebeat's one input reads `*/Logs/*events.jsonl*` under the root.
 | RUDRA | `D:\Work\Meta data\Project-Rudra\Logs` |
 | Phonetic Validator | `D:\Work\Meta data\Phonetic-Validator\Logs` (`log_dir` in its `config.local.json`) |
 | Trinetra | `D:\Work\Meta data\Trinetra\Logs` |
+| Pdf-Extractor | `D:\Work\Meta data\Pdf-Extractor\Logs` (`log_dir` in its `config.local.json`; spell it `Logs`, since the Docker Filebeat won't match a new `logs` folder) |
 
 ## Installed Filebeat environment
 
@@ -61,7 +61,7 @@ trace. Filebeat's one input reads `*/Logs/*events.jsonl*` under the root.
 |---|---|
 | `-ElasticUrl <url>` | Loads the ILM policy and the index template |
 | `-KibanaUrl <url>` | Imports every app's `kibana/objects/<app>.ndjson`, overwriting objects with the same ID |
-| `-App <name>[,<name>]` | Imports only these apps' objects (`rudra`, `phonetic-validator`, `trinetra`) |
+| `-App <name>[,<name>]` | Imports only these apps' objects (`rudra`, `phonetic-validator`, `trinetra`, `pdf-extractor`) |
 | `-SkipKibanaObjects` | Skips the import |
 | `-ApiKey <key>` | API key (default `$env:ES_API_KEY`) |
 | `-User`, `-Password` | Basic auth instead of an API key |

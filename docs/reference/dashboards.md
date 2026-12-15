@@ -68,6 +68,24 @@ Saved searches: Task runs, One run (paste an `app.run_id`), Files and graphs tha
 Files skipped because they're already indexed aren't logged one by one; the discovery and progress panels count
 them. Trinetra logs no event per query, so retrieval only shows up as `api.request` latency.
 
+## Pdf-Extractor (`Pdf-Extractor`)
+
+Built from Pdf-Extractor's `src/pdf_extractor/core/events.py` (its `refactor` branch); its module docstring,
+`kibana/apps/pdf_extractor.py`, lists the slots each action writes. Object IDs start with `pdfx-`. It writes one
+`events.jsonl`. `app.run_id` is one run and `trace.id` one book (its book ID, the same on every run); events about
+one page carry `page` in metadata slot 1.
+
+| Dashboard | Time range | Shows |
+|---|---|---|
+| Pdf-Extractor · Runs and books | 30 days | Failed books and runs; books per day by outcome; time per book; pages per day read from the text layer, by OCR, left without text, and failed; pages by book; latest progress per book and run, with the time left while OCR runs |
+| Pdf-Extractor · Extraction and OCR | 30 days | Time and characters per extractor; how text-layer pages were decided (score or LLM) and which extractor won; OCR pages sent and read per day; OCR time per book; LLM choices, fallbacks and time; Word and HTML time and size; gaps in the combined text |
+| Pdf-Extractor · Errors | 30 days | Failures per day by error code; top failures; failures that may pass on the next run (`app.retryable`); warnings by logger; extractors and OCR that failed; pages without text by book |
+
+Saved searches: Runs and books, One book (paste a `trace.id`), and Errors and warnings.
+
+Only pages read from the text layer log `page.decided`; OCR pages are counted in `book.done` and `ocr.pages`.
+`page.write` and `page.no_text` are DEBUG, one per page, and no panel charts them.
+
 ## Useful KQL
 
 Start every query with the app's `service.name`, or it matches every app's events.

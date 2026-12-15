@@ -199,6 +199,15 @@ class AppObjectTests(unittest.TestCase):
         self.assertEqual(sorted(o["attributes"]["title"] for o in objects if o["type"] == "dashboard"),
                          ["Trinetra · API and web", "Trinetra · Graph and errors", "Trinetra · Tasks and ingest"])
 
+    def test_pdf_extractor_has_its_three_dashboards(self):
+        objects = build.saved_objects(build.APPS["pdf-extractor"])
+        counts = {kind: sum(o["type"] == kind for o in objects)
+                  for kind in ("index-pattern", "visualization", "search", "dashboard")}
+        self.assertEqual(counts, {"index-pattern": 1, "visualization": 25, "search": 3, "dashboard": 3})
+        self.assertEqual(sorted(o["attributes"]["title"] for o in objects if o["type"] == "dashboard"),
+                         ["Pdf-Extractor · Errors", "Pdf-Extractor · Extraction and OCR",
+                          "Pdf-Extractor · Runs and books"])
+
     def test_every_visualization_is_on_a_dashboard(self):
         # Saved searches may stand alone in Discover (RUDRA · Runs); a visualization no dashboard shows is dead code.
         for _, objects, _ in self.each_app():

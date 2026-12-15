@@ -18,6 +18,7 @@ flowchart LR
         R["RUDRA<br/>events.jsonl, api-events.jsonl"]
         P["Phonetic Validator<br/>phonetic-validator-events.jsonl,<br/>phonetic-validator-lookup-&lt;pid&gt;-events.jsonl"]
         T["Trinetra<br/>events.jsonl, worker-/api-/web-events.jsonl,<br/>&lt;run_id&gt;-events.jsonl"]
+        X["Pdf-Extractor<br/>events.jsonl"]
         N["Next app<br/>&lt;name&gt;-events.jsonl"]
         FB["Filebeat<br/>one input: the logs root"]
         ES[("Elasticsearch<br/>logs-apps-default")]
@@ -26,6 +27,7 @@ flowchart LR
     R --> FB
     P -.-> FB
     T --> FB
+    X --> FB
     N -.-> FB
     FB -->|"bulk create"| ES
     KB -->|"queries filtered by service.name"| ES

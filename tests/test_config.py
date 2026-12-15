@@ -42,15 +42,10 @@ class ConfigTests(unittest.TestCase):
         self.assertIn(":/applogs:ro", text("stack", "docker-compose.yml"))
         self.assertIn("APP_LOGS_ROOT=D:\\Work\\Meta data", text("stack", ".env.example"))
 
-    def test_pdf_extractor_is_left_out_until_it_is_onboarded(self):
-        # It writes under the logs root, but has no dashboards and doesn't follow the event schema yet.
+    def test_no_app_folder_is_left_out(self):
+        # Pdf-Extractor was excluded until it was onboarded; every app under the logs root is shipped now.
         for path in (("filebeat", "filebeat.yml"), ("stack", "filebeat.docker.yml")):
-            line = re.search(r"prospector\.scanner\.exclude_files: \['(.+?)'\]", text(*path))
-            self.assertIsNotNone(line, path)
-            pattern = line.group(1)   # YAML single quotes pass the regex through as written
-            self.assertTrue(re.search(pattern, "/applogs/Pdf-Extractor/Logs/events.jsonl"), path)
-            self.assertTrue(re.search(pattern, "D:\\Work\\Meta data\\Pdf-Extractor\\Logs\\events.jsonl"), path)
-            self.assertFalse(re.search(pattern, "/applogs/Project-Rudra/Logs/events.jsonl"), path)
+            self.assertNotIn("exclude_files", text(*path), path)
 
     def test_events_get_a_content_hash_id_so_a_line_read_twice_isnt_indexed_twice(self):
         # Moving a log folder gives its files new paths; the hash _id makes Elasticsearch refuse the repeats.
