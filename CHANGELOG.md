@@ -67,6 +67,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Docs
 
+- README brought up to date: the apps table drops its Status column (every app is live), Phonetic Validator
+  has 4 dashboards (Word journeys added), RUDRA's
+  dashboard names match the built ones, the quick start drops the old-stack and compare steps and covers
+  sign-in, `APP_LOGS_ROOT` and `-App`; the layout lists `stack/kibana.yml`, `tests/data/` and `.github/`; the
+  docs table adds the index, Security, Changelog and Contributing; Tests notes the CI staleness check.
 - Ported the generic parts of RUDRA's ELK docs: the WSL memory-map limit, seeing events, opening
   dashboards, a first Lens panel, and everyday commands in Setup; six troubleshooting rows in the Runbook;
   a new Security guide (local stack security, the `elastic` password, API keys); and cross-app KQL in
