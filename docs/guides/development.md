@@ -1,6 +1,6 @@
 ---
 title: Development
-last_updated: 2026-12-08
+last_updated: 2026-12-17
 ---
 
 [Docs](../INDEX.md) › Guides › Development
@@ -15,7 +15,7 @@ last_updated: 2026-12-08
 
    ```powershell
    python -m kibana.build
-   python -m unittest discover -s tests -t .
+   uv run --no-project --with jsonschema --with rfc3339-validator python -m unittest discover -s tests -t .
    ```
 
 3. Load only that app:
@@ -62,8 +62,10 @@ curl.exe -s -u elastic:changeme -X POST http://localhost:9201/_index_template/_s
 | `tests/test_kibana_objects.py` | Every app's objects: scope, mapped fields, chart layout, grid, references, built files |
 | `tests/test_validate_events.py` | `tools/validate_events.py`'s rules, real Phonetic Validator events (`tests/data/`) pass, and its dashboard slot constants match what it writes |
 | `tests/test_config.py` | Template, policy, and stream names agree; every app has a variable, mount, and both Filebeat inputs |
+| `tests/test_actionhub_contract.py` | `task-manifest.json` follows the ActionHub contract and matches `tools/tasks.py`, every task's command line parses, and `build-kibana`'s progress events are valid ([ActionHub tasks](../reference/actionhub.md)) |
 
-The tests need only the standard library.
+The builder and the tests need only the standard library, except the ActionHub contract tests, which need
+`jsonschema` and `rfc3339-validator` (CI installs them; locally `uv run --with` adds them, as above).
 
 ## CI and releases
 

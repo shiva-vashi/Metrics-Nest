@@ -1,6 +1,6 @@
 ---
 title: Onboarding an app
-last_updated: 2026-12-15
+last_updated: 2026-12-17
 ---
 
 [Docs](../INDEX.md) › Guides › Onboarding an app
@@ -98,7 +98,7 @@ within 10 seconds, with no config change and no restart.
 
    ```powershell
    python -m kibana.build
-   python -m unittest discover -s tests -t .
+   uv run --no-project --with jsonschema --with rfc3339-validator python -m unittest discover -s tests -t .
    .\setup.ps1 -KibanaUrl http://localhost:5602 -User elastic -Password changeme -App my-app
    ```
 

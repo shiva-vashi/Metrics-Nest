@@ -8,6 +8,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- **ActionHub onboarding:** `python -m tools.tasks` runs the repo's tasks for ActionHub, the shared task portal:
+  `build-kibana` (rewrites `kibana/objects/*.ndjson`, one progress item per app) and `validate-events` (prints
+  `tools/validate_events.py`'s report). `task-manifest.json` is generated from the task registry in `tools/tasks.py`
+  (`python -m tools.tasks --write-task-manifest`). Runs write ActionHub progress events (`tools/actionhub.py`)
+  only when `ACTIONHUB_EVENTS_FILE` is set. The contract is copied into `contract/actionhub/`, and
+  `tests/test_actionhub_contract.py` checks the manifest, every task's command line, and the events. CI installs
+  `jsonschema` and `rfc3339-validator` for those tests. `kibana/build.py` gains `build_app()`, which writes one app's
+  file; `build()` is unchanged. See [ActionHub tasks](docs/reference/actionhub.md).
+
 - **Pdf-Extractor onboarded:** 3 dashboards (`kibana/apps/pdf_extractor.py`, `kibana/objects/pdf-extractor.ndjson`):
   Runs and books, Extraction and OCR, and Errors; 25 visualizations and 3 saved searches, IDs `pdfx-*`. Built from
   the events of its `refactor` branch, which writes to `D:\Work\Meta data\Pdf-Extractor\Logs`. Real events in

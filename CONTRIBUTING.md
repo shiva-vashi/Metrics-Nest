@@ -12,7 +12,7 @@ Start the local stack as shown in the [README quick start](README.md#quick-start
 tests:
 
 ```powershell
-python -m unittest discover -s tests -t .
+uv run --no-project --with jsonschema --with rfc3339-validator python -m unittest discover -s tests -t .
 ```
 
 Never commit `stack\.env` or real passwords.

@@ -31,14 +31,16 @@ def to_ndjson(objects: list[dict]) -> str:
     return "".join(json.dumps(o, ensure_ascii=False, sort_keys=True) + "\n" for o in objects)
 
 
-def build(folder: Path = OBJECTS) -> list[Path]:
+def build_app(app: ModuleType, folder: Path = OBJECTS) -> Path:
+    """Write one app's .ndjson into `folder` and return its path."""
     folder.mkdir(parents=True, exist_ok=True)
-    written = []
-    for app in APPS.values():
-        path = folder / app.NDJSON
-        path.write_text(to_ndjson(saved_objects(app)), encoding="utf-8", newline="\n")
-        written.append(path)
-    return written
+    path = folder / app.NDJSON
+    path.write_text(to_ndjson(saved_objects(app)), encoding="utf-8", newline="\n")
+    return path
+
+
+def build(folder: Path = OBJECTS) -> list[Path]:
+    return [build_app(app, folder) for app in APPS.values()]
 
 
 if __name__ == "__main__":  # pragma: no cover

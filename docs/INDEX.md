@@ -1,6 +1,6 @@
 ---
 title: Documentation index
-last_updated: 2026-12-07
+last_updated: 2026-12-17
 ---
 
 # Metrics-Nest documentation
@@ -24,6 +24,7 @@ Metrics-Nest holds the Elasticsearch, Kibana, and Filebeat setup that every app 
 | [Event schema](reference/event-schema.md) | Every field an app may write, and the rules for using them |
 | [Configuration](reference/configuration.md) | Index, policy, and data view names; environment variables; `setup.ps1` switches |
 | [Dashboards](reference/dashboards.md) | Each app's dashboards and saved searches |
+| [ActionHub tasks](reference/actionhub.md) | The tasks ActionHub can run, `task-manifest.json`, and their progress events |
 
 ## Operations
 

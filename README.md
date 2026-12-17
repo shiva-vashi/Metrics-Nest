@@ -73,7 +73,7 @@ Start at the [documentation index](docs/INDEX.md).
 ## Tests
 
 ```powershell
-python -m unittest discover -s tests -t .
+uv run --no-project --with jsonschema --with rfc3339-validator python -m unittest discover -s tests -t .
 ```
 
 CI (`.github/workflows/build-and-test.yml`) also rebuilds `kibana/objects/*.ndjson` and fails if the committed

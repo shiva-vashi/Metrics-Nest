@@ -29,9 +29,10 @@ jobs:
         with:
           python-version: "3.14"
 
-      # The builder and tests are standard-library only; pytest is used just for JUnit XML output.
+      # The builder is standard-library only; pytest is used just for JUnit XML output. jsonschema and
+      # rfc3339-validator are for the ActionHub contract tests (contract/actionhub/validate.py).
       - name: Install test tooling
-        run: python -m pip install --upgrade pip pytest
+        run: python -m pip install --upgrade pip pytest jsonschema rfc3339-validator
 
       # The committed kibana/objects/*.ndjson must be what the builder writes
       # (tests/test_kibana_objects.py checks it too; this shows the diff).

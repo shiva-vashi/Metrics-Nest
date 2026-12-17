@@ -1,0 +1,76 @@
+{
+  "schema_version": "1",
+  "app": {
+    "name": "Metrics-Nest",
+    "description": "The Elasticsearch, Kibana, and Filebeat setup every app on this host shares: its dashboards and the checks on the apps' events."
+  },
+  "invoke": {
+    "command": [
+      "python",
+      "-m",
+      "tools.tasks"
+    ],
+    "exit_codes": {
+      "0": "succeeded",
+      "1": "failed",
+      "2": "invalid_input"
+    }
+  },
+  "tasks": [
+    {
+      "name": "build-kibana",
+      "description": "Rebuild kibana/objects/<app>.ndjson for every app from kibana/apps/: the saved objects setup.ps1 loads into Kibana.",
+      "category": "build",
+      "argv": [
+        "build-kibana"
+      ],
+      "inputs": {
+        "type": "object",
+        "properties": {}
+      },
+      "exclusive": true
+    },
+    {
+      "name": "validate-events",
+      "description": "Check an app's *events.jsonl files against the shared event schema, and list the dashboard actions they never contain.",
+      "category": "checks",
+      "argv": [
+        "validate-events"
+      ],
+      "inputs": {
+        "type": "object",
+        "properties": {
+          "paths": {
+            "type": "array",
+            "description": "The *events.jsonl files, or folders to search, such as D:\\Work\\Meta data\\Phonetic-Validator\\Logs",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "x-cli": {
+              "flag": "--paths",
+              "kind": "list"
+            }
+          },
+          "app": {
+            "type": "string",
+            "description": "Only accept this app's service.name; leave it out for any registered app",
+            "enum": [
+              "rudra",
+              "phonetic-validator",
+              "trinetra",
+              "pdf-extractor"
+            ],
+            "x-cli": {
+              "flag": "--app"
+            }
+          }
+        },
+        "required": [
+          "paths"
+        ]
+      },
+      "prints_only": true
+    }
+  ]
+}
