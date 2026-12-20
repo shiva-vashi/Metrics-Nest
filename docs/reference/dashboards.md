@@ -1,6 +1,6 @@
 ---
 title: Dashboards
-last_updated: 2026-12-15
+last_updated: 2026-12-20
 ---
 
 [Docs](../INDEX.md) › Reference › Dashboards
@@ -54,7 +54,7 @@ need DEBUG events, which validate runs and library sessions write to the events 
 Built from Trinetra's `src/trinetra/core/logging` (its `stage` branch); its module docstring,
 `kibana/apps/trinetra.py`, lists the slots each action writes. Object IDs start with `tn-`. Every process writes
 its own file: `events.jsonl` (a console command), `worker-`, `api-` and `web-events.jsonl`, and
-`<run_id>-events.jsonl` for one task run. `app.playlist` is the task (ingest, build-graph, reindex, ...),
+`<run_id>-events.jsonl` for one task run. `app.playlist` is the task (ingest, init-graph, build-graph, reindex, ...),
 `app.topic` the step, and `app.run_id` one task run.
 
 | Dashboard | Time range | Shows |

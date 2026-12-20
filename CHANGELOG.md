@@ -70,6 +70,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Trinetra dashboards: "Run time by task" and the "Task runs" saved search now count all 20 tasks Trinetra
+  registers in `src/trinetra/tasks.py`. `TASKS` in `kibana/apps/trinetra.py` listed only the first 7; it now
+  also has `purge-tenant`, `delete-collection`, `init-graph`, `init-registry`, `maintain-registry`,
+  `edit-document`, the tag tasks (`create-tag`, `update-tag`, `delete-tag`, `tag-document`),
+  `cancel-session`, `terminate-session` and `evaluate`.
 - `setup.ps1`: the Filebeat and `-Verify` messages named `<APP>_LOG_DIR`; they now name `APP_LOGS_ROOT` and
   `<RepoName>\Logs`. Its examples now show the docker stack's ports (9201 / 5602), a secured cluster, and a
   full update. Port comments no longer say RUDRA's old stack is running.

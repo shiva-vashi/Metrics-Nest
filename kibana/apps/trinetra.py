@@ -43,8 +43,10 @@ NDJSON = "trinetra.ndjson"
 LOG_FOLDER = "Trinetra"   # its logs: <APP_LOGS_ROOT>/Trinetra/Logs
 saved_search = APP.saved_search
 
-# The tasks Trinetra registers (src/trinetra/tasks.py); each run writes a task.<name> span.
-TASKS = ("init-collection", "ingest", "set-access", "delete-document", "reindex", "set-alias", "build-graph")
+# The tasks Trinetra registers (src/trinetra/tasks.py, in its order); each run writes a task.<name> span.
+TASKS = ("init-collection", "ingest", "set-access", "delete-document", "reindex", "set-alias", "build-graph",
+         "purge-tenant", "delete-collection", "init-graph", "init-registry", "maintain-registry", "edit-document",
+         "create-tag", "update-tag", "delete-tag", "tag-document", "cancel-session", "terminate-session", "evaluate")
 TASK = "app.playlist"
 STEP = "app.topic"
 QUEUED_SOURCE = "app.metadataKey1Value"              # task.queued: console, api, schedule, ...
